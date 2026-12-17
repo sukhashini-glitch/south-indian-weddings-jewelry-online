@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .coupon-card {
+    background: linear-gradient(135deg, #2f0710 0%, #5a1223 100%);
+    color: #fff;
+    border: 2px dashed var(--gold-bright);
+    border-radius: 18px;
+    padding: 26px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-md);
+  }
+  .coupon-code-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--gold-bright);
+    color: var(--gold-bright);
+    font-family: monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 10px;
+    letter-spacing: 0.08em;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .status-active { background: var(--emerald-soft); color: var(--emerald); }
+  .status-used   { background: #e9e4db; color: #5b5248; }
+  .status-none   { background: var(--warning-soft); color: var(--warning); }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card strong {
+    display: block;
+    font-size: 1.6rem;
+    color: var(--maroon);
+    font-family: 'Cinzel', serif;
+  }
+  .stat-card span { font-size: 0.85rem; color: var(--muted); }
+
+  .order-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .order-table th, .order-table td {
+    text-align: left;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .order-table th {
+    color: var(--maroon);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--cream);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <div class="eyebrow">Customer Profile &amp; Rewards</div>
+    <h1 class="section-title">Welcome, {{ user.full_name }}</h1>
+    <p style="color: var(--muted); font-size: 0.9rem;">
+      {{ user.email }}{% if user.phone %} &bull; {{ user.phone }}{% endif %} &bull; Member since {{ user.created_at }}
+    </p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <a href="{{ url_for('collection') }}" class="btn btn-primary btn-sm">Shop Collection</a>
+    <a href="{{ url_for('quiz') }}" class="btn btn-outline btn-sm">Jewelry Quiz</a>
+  </div>
+</div>
+
+<!-- 10% Quiz Coupon Banner -->
+<section class="coupon-card">
+  <div>
+    <div class="eyebrow" style="color: var(--gold-bright);">Heritage Quiz Reward</div>
+    {% if user.coupon_status == 'ACTIVE' %}
+      <h2 style="color: #fff; font-size: 1.45rem; margin-bottom: 6px;">10% Bridal Discount Coupon Unlocked</h2>
+      <p style="color: #e6d1b0; font-size: 0.9rem;">
+        Earned on {{ user.coupon_earned_at }} (Quiz Score: {{ user.quiz_score }}/{{ total_questions }}).
+        Ready to apply on your next checkout!
+      </p>
+    {% elif user.coupon_status == 'USED' %}
+      <h2 style="color: #fff; font-size: 1.45rem; margin-bottom: 6px;">10% Bridal Coupon Redeemed</h2>
+      <p style="color: #e6d1b0; font-size: 0.9rem;">
+        Redeemed on {{ user.coupon_used_at }}. Thank you for celebrating South Indian bridal artistry with us.
+      </p>
+    {% else %}
+      <h2 style="color: #fff; font-size: 1.45rem; margin-bottom: 6px;">Earn Your 10% Wedding Discount Coupon</h2>
+      <p style="color: #e6d1b0; font-size: 0.9rem;">
+        Take our 6-question Traditional South Indian Jewelry Quiz and pass with 4+ correct answers.
+      </p>
+    {% endif %}
+  </div>
+
+  <div style="text-align: right;">
+    {% if user.coupon_code %}
+      <div class="coupon-code-pill" id="couponCodeText">{{ user.coupon_code }}</div>
+      <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
+        <span class="status-pill {% if user.coupon_status == 'ACTIVE' %}status-active{% else %}status-used{% endif %}">
+          {{ user.coupon_status }}
+        </span>
+        {% if user.coupon_status == 'ACTIVE' %}
+          <button type="button" class="btn btn-gold btn-sm" onclick="copyCoupon()">Copy Code</button>
+        {% endif %}
+      </div>
+    {% else %}
+      <span class="status-pill status-none" style="margin-bottom: 10px;">Not Yet Earned</span><br />
+      <a href="{{ url_for('quiz') }}" class="btn btn-gold">Take Quiz Now &rarr;</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Quick Stats -->
+<div class="grid-4" style="margin-bottom: 32px;">
+  <div class="stat-card">
+    <strong>{{ wishlist_count }}</strong>
+    <span>Saved in Wishlist</span>
+  </div>
+  <div class="stat-card">
+    <strong>{{ cart_count }}</strong>
+    <span>Items in Cart</span>
+  </div>
+  <div class="stat-card">
+    <strong>{{ orders | length }}</strong>
+    <span>Completed Orders</span>
+  </div>
+  <div class="stat-card">
+    <strong>{{ user.quiz_score or 0 }}/{{ total_questions }}</strong>
+    <span>Best / Latest Quiz Score</span>
+  </div>
+</div>
+
+<!-- Order History -->
+<section class="card">
+  <div class="card-pad" style="border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+    <h2 style="color: var(--maroon); font-size: 1.25rem;">Your Order History (DynamoDB)</h2>
+    <span style="font-size: 0.82rem; color: var(--muted);">{{ orders | length }} order(s)</span>
+  </div>
+
+  {% if orders %}
+    <div style="overflow-x: auto;">
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Discount</th>
+            <th>Total Paid</th>
+            <th>Status</th>
+            <th>Receipt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><strong>{{ order.order_id }}</strong></td>
+              <td>{{ order.created_at }}</td>
+              <td>{{ order['items'] | length }} piece(s)</td>
+              <td>
+                {% if order.discount_amount and order.discount_amount > 0 %}
+                  <span style="color: var(--emerald); font-weight: 600;">-{{ order.discount_amount | inr }} ({{ order.coupon_code }})</span>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td><strong>{{ order.total_amount | inr }}</strong></td>
+              <td><span class="status-pill status-active">{{ order.status }}</span></td>
+              <td><a href="{{ url_for('order_confirmation', order_id=order.order_id) }}" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-pad" style="text-align: center; color: var(--muted);">
+      No orders placed yet. <a href="{{ url_for('collection') }}" style="color: var(--maroon); font-weight: 700;">Explore our wedding jewelry &rarr;</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function copyCoupon() {
+    const text = document.getElementById('couponCodeText')?.textContent?.trim();
+    if (!text) return;
+    navigator.clipboard?.writeText(text);
+    showToast(`Copied coupon code ${text} to clipboard!`);
+  }
+</script>
+{% endblock %}

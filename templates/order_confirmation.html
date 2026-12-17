@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed {{ order.order_id }} | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 14px auto;">
+  <div class="card card-pad">
+    <div style="text-align: center; padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 22px;">
+      <div class="eyebrow" style="color: var(--emerald);">Insured Order Confirmed</div>
+      <h1 style="color: var(--maroon); font-size: 1.9rem; margin-bottom: 6px;">Thank You, {{ order.customer_name }}!</h1>
+      <p style="color: var(--muted);">
+        Order ID: <strong style="color: var(--ink);">{{ order.order_id }}</strong> &bull; Placed on {{ order.created_at }}
+      </p>
+      {% if sns_sent %}
+        <div style="margin-top: 10px; display: inline-block; background: var(--emerald-soft); color: var(--emerald); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">
+          Amazon SNS Confirmation Dispatched
+        </div>
+      {% endif %}
+    </div>
+
+    <h3 style="color: var(--maroon); margin-bottom: 10px;">Ordered Bridal Jewelry</h3>
+    <div style="margin-bottom: 20px;">
+      {% for item in order['items'] %}
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border);">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <div style="font-size: 0.84rem; color: var(--muted);">
+              {{ item.category }} &bull; {{ item.purity }} &bull; Qty: {{ item.quantity }}
+            </div>
+          </div>
+          <strong>{{ item.line_total | inr }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="background: var(--cream); border-radius: 12px; padding: 16px 18px; margin-bottom: 22px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span>Subtotal</span>
+        <strong>{{ order.subtotal | inr }}</strong>
+      </div>
+      {% if order.discount_amount and order.discount_amount > 0 %}
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--emerald);">
+          <span>10% Quiz Coupon ({{ order.coupon_code }})</span>
+          <strong>-{{ order.discount_amount | inr }}</strong>
+        </div>
+      {% endif %}
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>GST (3%)</span>
+        <strong>{{ order.gst_amount | inr }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); font-size: 1.15rem; font-weight: 700; color: var(--maroon);">
+        <span>Total Paid</span>
+        <span>{{ order.total_amount | inr }}</span>
+      </div>
+    </div>
+
+    <div style="font-size: 0.9rem; color: var(--muted); margin-bottom: 22px;">
+      <strong style="color: var(--ink);">Shipping Address:</strong>
+      {{ order.shipping_address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br />
+      <strong style="color: var(--ink);">Payment Method:</strong> {{ order.payment_method }}<br />
+      <strong style="color: var(--ink);">Status:</strong> {{ order.status }}
+    </div>
+
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to User Dashboard</a>
+      <a href="{{ url_for('collection') }}" class="btn btn-outline">Continue Exploring</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

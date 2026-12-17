@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <div class="eyebrow">Saved Favorites</div>
+    <h1 class="section-title">My Bridal Wishlist</h1>
+  </div>
+  <a href="{{ url_for('collection') }}" class="btn btn-outline btn-sm">Explore More Pieces</a>
+</div>
+
+{% if items %}
+  <div class="grid-3">
+    {% for piece in items %}
+      <article class="jewelry-card">
+        <div class="jewelry-visual">
+          <span class="jewelry-badge">{{ piece.badge }}</span>
+          <a href="{{ url_for('jewelry_detail', jewelry_id=piece.jewelry_id) }}" class="svg-jewelry-slot" data-motif="{{ piece.svg_motif }}"></a>
+        </div>
+        <div class="jewelry-body">
+          <div class="jewelry-meta">
+            <span>{{ piece.category }}</span>
+            <span>{{ piece.craft_style }}</span>
+          </div>
+          <a href="{{ url_for('jewelry_detail', jewelry_id=piece.jewelry_id) }}" class="jewelry-title">
+            {{ piece.name }}
+          </a>
+          <p class="jewelry-desc">{{ piece.description }}</p>
+          <div class="jewelry-price-row">
+            <span class="price-tag">{{ piece.price | inr }}</span>
+            <span class="weight-tag">{{ piece.weight_grams }} g &bull; 22K</span>
+          </div>
+          <div class="jewelry-actions">
+            <form method="POST" action="{{ url_for('wishlist_move_to_cart', jewelry_id=piece.jewelry_id) }}">
+              <button type="submit" class="btn btn-primary btn-sm btn-block">Move to Cart</button>
+            </form>
+            <form method="POST" action="{{ url_for('wishlist_remove', jewelry_id=piece.jewelry_id) }}">
+              <button type="submit" class="btn btn-danger btn-sm btn-block">Remove</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-pad" style="text-align: center; padding: 52px 24px;">
+    <h2 style="color: var(--maroon); margin-bottom: 10px;">Your Wishlist is Empty</h2>
+    <p style="color: var(--muted); max-width: 460px; margin: 0 auto 20px;">
+      Tap the heart icon on any Kasu Mala, Kemp Choker, or Bridal Haram in our exhibition to save it here.
+    </p>
+    <a href="{{ url_for('collection') }}" class="btn btn-primary">Browse Bridal Collection</a>
+  </div>
+{% endif %}
+{% endblock %}

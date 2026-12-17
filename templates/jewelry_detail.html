@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ piece.name }} | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 32px;
+    align-items: start;
+    margin-bottom: 48px;
+  }
+  .detail-stage {
+    background: radial-gradient(circle at 50% 45%, #5e1326 0%, #2b0610 100%);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px;
+    box-shadow: var(--shadow-md);
+  }
+  .detail-stage .svg-jewelry-slot svg {
+    width: 240px;
+    height: 200px;
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 22px;
+  }
+  .spec-table td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .spec-table td:first-child {
+    color: var(--muted);
+    font-weight: 600;
+    width: 42%;
+  }
+  .heritage-box {
+    background: var(--cream);
+    border-left: 4px solid var(--gold);
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    font-size: 0.92rem;
+  }
+  .action-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .detail-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 18px; font-size: 0.88rem; color: var(--muted);">
+  <a href="{{ url_for('collection') }}" style="color: var(--maroon); font-weight: 600;">&larr; Back to Collection</a>
+  &nbsp;/&nbsp; {{ piece.category }} &nbsp;/&nbsp; {{ piece.name }}
+</div>
+
+<section class="detail-layout">
+  <div class="detail-stage">
+    <div class="svg-jewelry-slot" data-motif="{{ piece.svg_motif }}"></div>
+    <span class="jewelry-badge" style="position: static; margin-top: 16px;">{{ piece.badge }} &bull; {{ piece.purity }}</span>
+  </div>
+
+  <div class="card card-pad">
+    <div class="eyebrow">{{ piece.category }} &bull; {{ piece.craft_style }}</div>
+    <h1 style="color: var(--maroon); font-size: 1.9rem; margin-bottom: 10px;">{{ piece.name }}</h1>
+    <div style="font-size: 1.65rem; font-weight: 700; color: var(--ink); margin-bottom: 14px;">
+      {{ piece.price | inr }}
+      <span style="font-size: 0.84rem; font-weight: 500; color: var(--muted);">(Eligible for 10% Quiz Coupon)</span>
+    </div>
+
+    <p style="color: var(--ink); margin-bottom: 16px;">{{ piece.description }}</p>
+
+    <div class="heritage-box">
+      <strong style="color: var(--maroon); display: block; margin-bottom: 4px;">South Indian Bridal Heritage</strong>
+      {{ piece.heritage_note }}
+    </div>
+
+    <table class="spec-table">
+      <tr><td>Jewelry Code</td><td>{{ piece.jewelry_id }}</td></tr>
+      <tr><td>Purity</td><td>{{ piece.purity }}</td></tr>
+      <tr><td>Gross Gold Weight</td><td>{{ piece.weight_grams }} grams</td></tr>
+      <tr><td>Craft Technique</td><td>{{ piece.craft_style }}</td></tr>
+      <tr><td>Recommended Occasion</td><td>{{ piece.occasion }}</td></tr>
+      <tr><td>Availability</td><td>{% if piece.stock > 0 %}<span style="color: var(--emerald); font-weight: 700;">In Stock ({{ piece.stock }} available)</span>{% else %}<span style="color: var(--danger); font-weight: 700;">Out of Stock</span>{% endif %}</td></tr>
+    </table>
+
+    <div class="action-row">
+      {% if piece.stock > 0 %}
+        <form method="POST" action="{{ url_for('cart_add', jewelry_id=piece.jewelry_id) }}" style="display: flex; gap: 10px; align-items: center;">
+          <input type="number" name="quantity" value="1" min="1" max="{{ piece.stock }}" class="form-control" style="width: 78px;" />
+          <button type="submit" class="btn btn-primary">Add to Shopping Cart</button>
+        </form>
+      {% endif %}
+
+      {% if piece.jewelry_id in wishlist_ids %}
+        <form method="POST" action="{{ url_for('wishlist_remove', jewelry_id=piece.jewelry_id) }}">
+          <button type="submit" class="btn btn-gold">&#9829; Saved in Wishlist</button>
+        </form>
+      {% else %}
+        <form method="POST" action="{{ url_for('wishlist_add', jewelry_id=piece.jewelry_id) }}">
+          <button type="submit" class="btn btn-outline">&#9825; Save to Wishlist</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if related_pieces %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Pair Your Bridal Look</div>
+      <h2 class="section-title">Complementary Ornaments</h2>
+    </div>
+  </div>
+  <div class="grid-3">
+    {% for rel in related_pieces %}
+      <article class="jewelry-card">
+        <div class="jewelry-visual" style="min-height: 170px;">
+          <a href="{{ url_for('jewelry_detail', jewelry_id=rel.jewelry_id) }}" class="svg-jewelry-slot" data-motif="{{ rel.svg_motif }}"></a>
+        </div>
+        <div class="jewelry-body">
+          <div class="jewelry-meta"><span>{{ rel.category }}</span><span>{{ rel.craft_style }}</span></div>
+          <a href="{{ url_for('jewelry_detail', jewelry_id=rel.jewelry_id) }}" class="jewelry-title">{{ rel.name }}</a>
+          <div class="jewelry-price-row">
+            <span class="price-tag">{{ rel.price | inr }}</span>
+            <a href="{{ url_for('jewelry_detail', jewelry_id=rel.jewelry_id) }}" class="btn btn-ghost btn-sm">View</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

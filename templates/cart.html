@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+  .cart-row {
+    display: grid;
+    grid-template-columns: 104px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-row:last-child { border-bottom: none; }
+  .cart-thumb {
+    background: radial-gradient(circle, #5e1326, #2c0711);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    height: 92px;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+  }
+  .cart-thumb .svg-jewelry-slot svg { width: 84px; height: 70px; }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    font-size: 0.94rem;
+    border-bottom: 1px dashed var(--border);
+  }
+  .summary-row.total {
+    border-bottom: none;
+    padding-top: 14px;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--maroon);
+  }
+  .coupon-note {
+    background: var(--cream);
+    border: 1px dashed var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    font-size: 0.86rem;
+  }
+  @media (max-width: 880px) {
+    .cart-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .cart-row { grid-template-columns: 1fr; text-align: center; }
+    .cart-thumb { margin: 0 auto; width: 120px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <div class="eyebrow">Bridal Bag</div>
+    <h1 class="section-title">Your Shopping Cart</h1>
+  </div>
+  <a href="{{ url_for('collection') }}" class="btn btn-outline btn-sm">Continue Exploring</a>
+</div>
+
+{% if cart_items %}
+  <div class="cart-layout">
+    <div class="card">
+      {% for row in cart_items %}
+        {% set p = row.jewelry %}
+        <div class="cart-row">
+          <a href="{{ url_for('jewelry_detail', jewelry_id=p.jewelry_id) }}" class="cart-thumb">
+            <div class="svg-jewelry-slot" data-motif="{{ p.svg_motif }}"></div>
+          </a>
+          <div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--gold-dark); text-transform: uppercase;">
+              {{ p.category }} &bull; {{ p.craft_style }}
+            </div>
+            <a href="{{ url_for('jewelry_detail', jewelry_id=p.jewelry_id) }}" style="font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--maroon); font-weight: 600;">
+              {{ p.name }}
+            </a>
+            <div style="font-size: 0.86rem; color: var(--muted); margin: 4px 0 10px;">
+              Unit Price: {{ p.price | inr }} &bull; {{ p.weight_grams }} g
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <form method="POST" action="{{ url_for('cart_update', jewelry_id=p.jewelry_id) }}" style="display: flex; gap: 6px; align-items: center;">
+                <label style="font-size: 0.82rem; color: var(--muted);">Qty:</label>
+                <input type="number" name="quantity" value="{{ row.quantity }}" min="1" max="{{ p.stock }}" class="form-control" style="width: 70px; padding: 6px 10px;" />
+                <button type="submit" class="btn btn-ghost btn-sm">Update</button>
+              </form>
+              <form method="POST" action="{{ url_for('cart_remove', jewelry_id=p.jewelry_id) }}">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+          </div>
+          <div style="font-weight: 700; font-size: 1.08rem; color: var(--ink);">
+            {{ row.line_total | inr }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <aside class="card card-pad">
+      <h2 style="color: var(--maroon); font-size: 1.3rem; margin-bottom: 14px;">Price Summary</h2>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>{{ totals.subtotal | inr }}</strong>
+      </div>
+      {% if has_active_coupon %}
+        <div class="summary-row" style="color: var(--emerald);">
+          <span>Quiz Coupon (10% Off)</span>
+          <strong>-{{ totals.discount_amount | inr }}</strong>
+        </div>
+      {% endif %}
+      <div class="summary-row">
+        <span>Estimated Gold GST (3%)</span>
+        <strong>{{ totals.gst_amount | inr }}</strong>
+      </div>
+      <div class="summary-row total">
+        <span>Estimated Total</span>
+        <span>{{ totals.total_amount | inr }}</span>
+      </div>
+
+      {% if has_active_coupon %}
+        <div class="coupon-note" style="background: var(--emerald-soft); border-color: #9ed4b4; color: var(--emerald);">
+          <strong>Active Coupon Ready:</strong> <code>{{ current_user.coupon_code }}</code> (10% off) will be available at checkout!
+        </div>
+      {% elif current_user.coupon_status == 'USED' %}
+        <div class="coupon-note">
+          Your 10% quiz reward coupon (<code>{{ current_user.coupon_code }}</code>) has already been redeemed.
+        </div>
+      {% else %}
+        <div class="coupon-note">
+          <strong>Want 10% Off?</strong> Pass the 6-question
+          <a href="{{ url_for('quiz') }}" style="color: var(--maroon); font-weight: 700; text-decoration: underline;">South Indian Jewelry Quiz</a>
+          before checking out!
+        </div>
+      {% endif %}
+
+      <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block">Proceed to Checkout &rarr;</a>
+    </aside>
+  </div>
+{% else %}
+  <div class="card card-pad" style="text-align: center; padding: 52px 24px;">
+    <h2 style="color: var(--maroon); margin-bottom: 10px;">Your Shopping Cart is Empty</h2>
+    <p style="color: var(--muted); max-width: 460px; margin: 0 auto 20px;">
+      Explore our 22K wedding jewelry collection or move saved pieces from your Wishlist.
+    </p>
+    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <a href="{{ url_for('collection') }}" class="btn btn-primary">Explore Collection</a>
+      <a href="{{ url_for('wishlist') }}" class="btn btn-outline">View Wishlist</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

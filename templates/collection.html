@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Bridal Collection | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .filter-bar {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 26px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    box-shadow: var(--shadow-sm);
+  }
+  .filter-bar .form-group { margin-bottom: 0; }
+
+  @media (max-width: 960px) {
+    .filter-bar { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .filter-bar { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <div class="eyebrow">Virtual Exhibition Gallery</div>
+    <h1 class="section-title">South Indian Wedding Jewelry Collection</h1>
+  </div>
+  <span style="color: var(--muted); font-size: 0.92rem;">
+    Showing <strong>{{ pieces | length }}</strong> handcrafted 22K designs
+  </span>
+</div>
+
+<form method="GET" action="{{ url_for('collection') }}" class="filter-bar">
+  <div class="form-group">
+    <label class="form-label" for="q">Search Jewelry</label>
+    <input type="text" id="q" name="q" value="{{ search_query }}" class="form-control" placeholder="Search Kasu, Kemp, Peacock, Muhurtham..." />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="category">Category</label>
+    <select id="category" name="category" class="form-control">
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="style">Craft Style</label>
+    <select id="style" name="style" class="form-control">
+      {% for st in styles %}
+        <option value="{{ st }}" {% if st == selected_style %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="sort">Sort By</label>
+    <select id="sort" name="sort" class="form-control">
+      <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Curated Featured</option>
+      <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      <option value="weight_desc" {% if sort_by == 'weight_desc' %}selected{% endif %}>Gold Weight: Heavy First</option>
+    </select>
+  </div>
+
+  <div style="display: flex; gap: 8px;">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('collection') }}" class="btn btn-ghost">Reset</a>
+  </div>
+</form>
+
+{% if pieces %}
+  <div class="grid-3">
+    {% for piece in pieces %}
+      {% set in_wishlist = piece.jewelry_id in wishlist_ids %}
+      <article class="jewelry-card">
+        <div class="jewelry-visual">
+          <span class="jewelry-badge">{{ piece.badge }}</span>
+          <button
+            type="button"
+            class="wishlist-fab {% if in_wishlist %}saved{% endif %}"
+            title="Save to Wishlist"
+            onclick="toggleWishlist(this, '{{ piece.jewelry_id }}')"
+          >
+            {% if in_wishlist %}&#9829;{% else %}&#9825;{% endif %}
+          </button>
+          <a href="{{ url_for('jewelry_detail', jewelry_id=piece.jewelry_id) }}" class="svg-jewelry-slot" data-motif="{{ piece.svg_motif }}"></a>
+        </div>
+        <div class="jewelry-body">
+          <div class="jewelry-meta">
+            <span>{{ piece.category }}</span>
+            <span>{{ piece.craft_style }}</span>
+          </div>
+          <a href="{{ url_for('jewelry_detail', jewelry_id=piece.jewelry_id) }}" class="jewelry-title">
+            {{ piece.name }}
+          </a>
+          <p class="jewelry-desc">{{ piece.description }}</p>
+          <div class="jewelry-price-row">
+            <span class="price-tag">{{ piece.price | inr }}</span>
+            <span class="weight-tag">{{ piece.weight_grams }} g &bull; Stock: {{ piece.stock }}</span>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', jewelry_id=piece.jewelry_id) }}" class="btn btn-ghost btn-sm">View Piece</a>
+            {% if piece.stock > 0 %}
+              <button type="button" class="btn btn-primary btn-sm" onclick="quickAddToCart('{{ piece.jewelry_id }}')">
+                Add to Cart
+              </button>
+            {% else %}
+              <button type="button" class="btn btn-ghost btn-sm" disabled>Out of Stock</button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-pad" style="text-align: center; padding: 48px 20px;">
+    <h2 style="color: var(--maroon); margin-bottom: 8px;">No Matching Designs Found</h2>
+    <p style="color: var(--muted); margin-bottom: 18px;">Try clearing your search filter or exploring all South Indian bridal categories.</p>
+    <a href="{{ url_for('collection') }}" class="btn btn-primary">Show Full Collection</a>
+  </div>
+{% endif %}
+{% endblock %}

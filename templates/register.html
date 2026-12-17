@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Create Account | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 18px auto;">
+  <div class="card card-pad">
+    <div style="text-align: center; margin-bottom: 22px;">
+      <div class="eyebrow">Join the Exhibition</div>
+      <h1 style="color: var(--maroon); font-size: 1.7rem;">Register Your Profile</h1>
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        Save wedding jewelry wishlists, earn a 10% quiz discount coupon, and shop securely.
+      </p>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label" for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Ananya Krishnan" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="ananya@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210" />
+      </div>
+
+      <div class="grid-2" style="gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="password">Password (min 6 chars)</label>
+          <input type="password" id="password" name="password" class="form-control" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--muted);">
+      Already registered?
+      <a href="{{ url_for('login') }}" style="color: var(--maroon); font-weight: 700;">Sign In</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

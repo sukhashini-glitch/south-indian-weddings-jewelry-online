@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Secure Checkout | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.94rem;
+  }
+  .summary-line.grand {
+    border-bottom: none;
+    padding-top: 14px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--maroon);
+  }
+  .coupon-box {
+    background: var(--cream);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 880px) {
+    .checkout-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <div class="eyebrow">Insured Bridal Checkout</div>
+    <h1 class="section-title">Complete Your Order</h1>
+  </div>
+  <a href="{{ url_for('cart') }}" class="btn btn-outline btn-sm">&larr; Back to Cart</a>
+</div>
+
+<form method="POST" class="checkout-grid">
+  <div class="card card-pad">
+    <h2 style="color: var(--maroon); font-size: 1.3rem; margin-bottom: 16px;">Delivery &amp; Payment Details</h2>
+
+    <div class="grid-2" style="gap: 14px;">
+      <div class="form-group">
+        <label class="form-label" for="customer_name">Recipient Full Name</label>
+        <input type="text" id="customer_name" name="customer_name" value="{{ user.full_name }}" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="phone">Contact Phone</label>
+        <input type="tel" id="phone" name="phone" value="{{ user.phone or '' }}" class="form-control" placeholder="+91 98765 43210" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="shipping_address">Street / House Address</label>
+      <textarea id="shipping_address" name="shipping_address" rows="2" class="form-control" placeholder="14 Temple Car Street, Mylapore" required></textarea>
+    </div>
+
+    <div class="grid-3" style="gap: 12px;">
+      <div class="form-group">
+        <label class="form-label" for="city">City</label>
+        <input type="text" id="city" name="city" class="form-control" placeholder="Chennai" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="state">State</label>
+        <input type="text" id="state" name="state" class="form-control" placeholder="Tamil Nadu" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pincode">PIN Code</label>
+        <input type="text" id="pincode" name="pincode" class="form-control" placeholder="600004" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="payment_method">Payment Method</label>
+      <select id="payment_method" name="payment_method" class="form-control">
+        <option value="UPI / Instant Bank Transfer">UPI / Instant Bank Transfer</option>
+        <option value="Credit / Debit Card">Credit / Debit Card</option>
+        <option value="NetBanking (RTGS/NEFT)">NetBanking (RTGS / NEFT)</option>
+        <option value="Boutique Pickup & Pay">Insured Boutique Pickup (Chennai / Coimbatore)</option>
+      </select>
+    </div>
+
+    <div class="coupon-box">
+      <strong style="color: var(--maroon); display: block; margin-bottom: 6px;">10% Heritage Quiz Coupon</strong>
+      {% if has_active_coupon %}
+        <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; font-weight: 600; color: var(--emerald);">
+          <input type="checkbox" id="apply_coupon" name="apply_coupon" checked onchange="recomputeCheckoutSummary()" />
+          Apply my active 10% coupon: <code>{{ user.coupon_code }}</code>
+        </label>
+        <input type="text" id="coupon_code" name="coupon_code" value="{{ user.coupon_code }}" class="form-control" placeholder="Enter coupon code" oninput="recomputeCheckoutSummary()" />
+      {% else %}
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 8px;">
+          {% if user.coupon_status == 'USED' %}
+            Your quiz coupon (<code>{{ user.coupon_code }}</code>) has already been redeemed.
+          {% else %}
+            No active quiz coupon found. <a href="{{ url_for('quiz') }}" style="color: var(--maroon); font-weight: 700; text-decoration: underline;">Take the quiz to earn 10% off</a>.
+          {% endif %}
+        </p>
+        <input type="text" id="coupon_code" name="coupon_code" class="form-control" placeholder="Optional coupon code" />
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" style="padding: 14px; font-size: 1rem;">
+      Place Insured Bridal Order &rarr;
+    </button>
+  </div>
+
+  <aside class="card card-pad">
+    <h2 style="color: var(--maroon); font-size: 1.3rem; margin-bottom: 14px;">Order Summary</h2>
+
+    <div style="margin-bottom: 16px;">
+      {% for row in cart_items %}
+        <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f2e8d4; font-size: 0.88rem;">
+          <span>{{ row.jewelry.name }} &times; {{ row.quantity }}</span>
+          <strong>{{ row.line_total | inr }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="summary-line">
+      <span>Subtotal</span>
+      <strong id="sumSubtotal">{{ totals.subtotal | inr }}</strong>
+    </div>
+    <div class="summary-line" style="color: var(--emerald);" id="discountRow">
+      <span>Quiz Coupon Discount (10%)</span>
+      <strong id="sumDiscount">-{{ totals.discount_amount | inr }}</strong>
+    </div>
+    <div class="summary-line">
+      <span>Jewelry GST (3%)</span>
+      <strong id="sumGst">{{ totals.gst_amount | inr }}</strong>
+    </div>
+    <div class="summary-line grand">
+      <span>Total Payable</span>
+      <span id="sumTotal">{{ totals.total_amount | inr }}</span>
+    </div>
+  </aside>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const RAW_SUBTOTAL = {{ totals.subtotal }};
+  const ACTIVE_COUPON = "{{ user.coupon_code if has_active_coupon else '' }}";
+
+  function formatINR(num) {
+    const rounded = Math.round(num);
+    return '₹' + rounded.toLocaleString('en-IN');
+  }
+
+  function recomputeCheckoutSummary() {
+    const checkbox = document.getElementById('apply_coupon');
+    const codeInput = document.getElementById('coupon_code');
+    const isEligible = Boolean(
+      ACTIVE_COUPON &&
+      ((checkbox && checkbox.checked) || (codeInput && codeInput.value.trim().toUpperCase() === ACTIVE_COUPON))
+    );
+
+    const discount = isEligible ? +(RAW_SUBTOTAL * 0.10).toFixed(2) : 0;
+    const taxable = RAW_SUBTOTAL - discount;
+    const gst = +(taxable * 0.03).toFixed(2);
+    const total = taxable + gst;
+
+    document.getElementById('sumDiscount').textContent = '-' + formatINR(discount);
+    document.getElementById('sumGst').textContent = formatINR(gst);
+    document.getElementById('sumTotal').textContent = formatINR(total);
+  }
+</script>
+{% endblock %}

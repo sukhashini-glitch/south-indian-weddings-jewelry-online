@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div style="max-width: 460px; margin: 24px auto;">
+  <div class="card card-pad">
+    <div style="text-align: center; margin-bottom: 22px;">
+      <div class="eyebrow">Customer Portal</div>
+      <h1 style="color: var(--maroon); font-size: 1.7rem;">Sign In</h1>
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        Access your Wishlist, Shopping Cart, Heritage Quiz Coupon, and Orders stored in DynamoDB.
+      </p>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="lakshmi@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Sign In to Account</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--muted);">
+      New to Sri Anandha Jewelers?
+      <a href="{{ url_for('register') }}" style="color: var(--maroon); font-weight: 700;">Create an Account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
